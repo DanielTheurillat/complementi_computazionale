@@ -190,5 +190,13 @@ def termal_prova(ltc,T,steps,L,rng:Generator,J=1.):
 
 if __name__=="__main__":
     L=20
-    T=0.1
-    print(lf.run_and_elaborate(L,T,20_000,rng,termal=5000))
+    T=0.5
+    T_vec = np.linspace(0.1,3.0,50)
+    res = np.load('assets/data/L_20_prova.npy')
+    plt.plot(T_vec, res[:,0], '-k+', label='energia')
+    plt.plot(T_vec, res[:,2], '-b+', label='magn')
+    plt.plot(T_vec, res[:,4], '-r+', label='C_v')
+    plt.plot(T_vec, res[:,5], '-g+', label='Chi')
+    plt.grid(which='both')
+    plt.legend(loc='upper left')
+    plt.show()

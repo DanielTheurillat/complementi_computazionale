@@ -301,7 +301,7 @@ def run_single(L:int, T:float, samples:int, rng:Generator,
 
 
 @jit()
-def run_and_elaborate(L:int, T:float, samples:int,
+def run_single_and_elaborate(L:int, T:float, samples:int,
             rng:Generator, start:Literal['cold','hot'] = 'cold',
             J:float = 1., termal:int = 1000, len_samp:int = 1,
             separation:int = 3,
@@ -314,11 +314,17 @@ def run_and_elaborate(L:int, T:float, samples:int,
     out = np.zeros(6,np.float64)
     en, mxy = run_single(L,T,samples,rng,start,J,termal,len_samp,separation)
     m = np.sqrt(mxy[:,0]**2+mxy[:,1]**2)
+    # Energia per sito
     out[0] = (en/L**2).mean()
+    # Deviazione standard Energia per sito
     out[1] = (en/L**2).std()
+    # Magnetizzazione per sito
     out[2] = (m/L**2).mean()
+    # Deviazione standard magnetizzazioe per sito
     out[3] = (m/L**2).std()
+    # Calore specifico
     out[4] = ((en**2).mean()-en.mean()**2)/(L*T)**2
+    # Suscettività magnetica
     out[5] = ((m**2).mean()-m.mean()**2)/(T*L**2)
     return out
 
