@@ -3,8 +3,9 @@ from numba import jit,prange
 from typing import Literal
 from numpy.random import Generator
 
-array_2d_float64 = np.ndarray[tuple[int,int],np.dtype[np.float64]]
 array_1d_float64 = np.ndarray[tuple[int],np.dtype[np.float64]]
+array_2d_float64 = np.ndarray[tuple[int,int],np.dtype[np.float64]]
+array_3d_float64 = np.ndarray[tuple[int,int,int],np.dtype[np.float64]]
 
 RNG = np.random.default_rng()
 
@@ -328,7 +329,70 @@ def run_single_and_elaborate(L:int, T:float, samples:int,
     out[5] = ((m**2).mean()-m.mean()**2)/(T*L**2)
     return out
 
+@jit()
+def inner_run_single(ltc:array_2d_float64, L:int, T:int,
+            samples:int, rng:Generator, J:float = 1.,
+            len_samp:int = 1, sep:int = 3, termal:int = 1000,
+            ) -> array_1d_float64:
+    
+    out = np.zeros(6,np.float64)
+    L2 = L**2
+    en = np.zeros(samples,np.float64)
+    magn_xy = np.zeros((samples,2),np.float64)
 
+    d_theta = T*3.63942381+0.82696942
+    metro_nosave(ltc,T,termal,L,d_theta,rng,J)
+
+    d_theta = T*2.89484825+0.61290291
+    for i in range(samples):
+        # separation step per ottenere un nuovo insieme di configurazioni
+        # scorrelate
+        metro_nosave(ltc,T,sep*L2,L,d_theta,rng,J)
+
+        # len_samp step da cui si mediano l'energia e magnetizzazione
+        e,mxy = metro_savestate(ltc,T,len_samp*L2,L,d_theta,rng,J)
+        en[i] = e.mean()
+        magn_xy[i,0] = mxy[:,0].mean()
+        magn_xy[i,1] = mxy[:,1].mean()
+
+    m = np.sqrt(magn_xy[:,0]**2+magn_xy[:,1]**2)
+    # Energia per sito
+    out[0] = (en/L**2).mean()
+    # Deviazione standard Energia per sito
+    out[1] = (en/L**2).std()
+    # Magnetizzazione per sito
+    out[2] = (m/L**2).mean()
+    # Deviazione standard magnetizzazioe per sito
+    out[3] = (m/L**2).std()
+    # Calore specifico
+    out[4] = ((en**2).mean()-en.mean()**2)/(L*T)**2
+    # Suscettività magnetica
+    out[5] = ((m**2).mean()-m.mean()**2)/(T*L**2)
+    return out
+
+@jit()
+def sweep_temp(L:int, T:array_1d_float64, samples:int, rng:Generator,
+            J:float = 1., start:Literal['cold','hot'] = 'cold',
+            termal:int = 1_000, len_samp:int = 1, sep:int = 3,
+            ) -> array_2d_float64:
+    num_T = T.size
+    out = np.zeros((num_T,6), dtype=np.float64)
+    if start == 'cold':
+        ltc = np.ones((L,L), dtype=np.float64)*rng.random()
+    elif start == 'hot':
+        ltc = rng.uniform(low=0,high=2*np.pi,size=(L,L))
+    else: print('start scelto non supportato')
+    #termalizzazione
+    d_theta = T[0]*3.63942381+0.82696942
+    metro_nosave(ltc,T[0],10_000,L,d_theta,rng,J)
+
+    for i in range(num_T):
+        out[i] = inner_run_single(ltc,L,T[i],samples,rng,J,len_samp,
+                sep, termal)
+    return out
+
+
+    
 @jit()
 def __size_test(rng):
     T = 0.89
