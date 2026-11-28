@@ -1,7 +1,8 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from numba import jit, prange
+from numba import jit, prange, objmode
 from numpy.random import Generator
+from datetime import datetime
 
 from loop_funcs import *
 
@@ -27,6 +28,8 @@ def run_all(L:np.ndarray, T:array_1d_float64, samples:int,
     out = np.zeros((num_L,num_T,6))
     for i in prange(num_L):
         out[i] = sweep_temp(L[i],T,samples,rng,J,start,termal,len_samp,sep)
+        with objmode():
+            print(datetime.now().time(), '  finito per L = ', L[i])
     return out
 
 def save_run_all(save_path:str ,L:np.ndarray, T:array_1d_float64, samples:int,
@@ -40,4 +43,10 @@ if __name__ == '__main__':
     # np.save('assets/data/L_20_prova',result)
     # plt.plot(T_vec,result[:,0], '-k+')
     # plt.show()
+    # L_vec = np.array((20,30))
+    # T_vec = np.array((0.5,1.5))
+    L_vec = np.array([10,20,30,40,50,60,70,80])
+    T_vec = np.linspace(0.1,3.0,50)
+    #start 19:36
+    save_run_all('assets/data/L10-80_T0.1-3.0-50_out1', L_vec, T_vec, 10_000,)
     pass

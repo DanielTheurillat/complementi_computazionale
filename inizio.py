@@ -189,14 +189,18 @@ def termal_prova(ltc,T,steps,L,rng:Generator,J=1.):
 # def 
 
 if __name__=="__main__":
-    L=20
-    T=0.5
+    # L=20
+    # T=0.5
     T_vec = np.linspace(0.1,3.0,50)
-    res = np.load('assets/data/L_20_prova.npy')
-    plt.plot(T_vec, res[:,0], '-k+', label='energia')
-    plt.plot(T_vec, res[:,2], '-b+', label='magn')
-    plt.plot(T_vec, res[:,4], '-r+', label='C_v')
-    plt.plot(T_vec, res[:,5], '-g+', label='Chi')
+    res = np.load('assets/data/L10-80_T0.1-3.0-50_out1.npy')
+    for i in range(8):
+        # plt.plot(T_vec, res[i,:,0], '-+', label=f'energia L = {10+i*10}')
+        plt.plot(T_vec, res[i,:,2], '-+', label=f'magn L = {10+i*10}')
+        # plt.plot(T_vec, res[i,:,4], '-+', label=f'C_v L = {10+i*10}')
+        # plt.plot(T_vec, res[i,:,5], '-+', label=f'Chi L = {10+i*10}')
     plt.grid(which='both')
-    plt.legend(loc='upper left')
+    plt.legend(loc='upper right')
     plt.show()
+
+
+    pass
