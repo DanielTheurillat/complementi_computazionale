@@ -6,9 +6,14 @@ from datetime import datetime
 
 from loop_funcs import *
 
+# Flag per non far andare il pc in sleep
+import ctypes
+ES_CONTINUOUS = 0x80000000
+ES_SYSTEM_REQUIRED = 0x00000001
+
 RNG = np.random.default_rng()
 
-
+@jit(parallel=True)
 def sweep_temp_fized_size(L:int, T: np.ndarray, samples: int, rng:Generator):
     num_T = T.size
     out = np.zeros((num_T,6), dtype= np.float64)
@@ -38,6 +43,7 @@ def save_run_all(save_path:str ,L:np.ndarray, T:array_1d_float64, samples:int,
     np.save(save_path,array_out)
 
 if __name__ == '__main__':
+    ctypes.windll.kernel32.SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED)
     # T_vec = np.linspace(0.1,3.0,50)
     # result = sweep_temp_fized_size(20,T_vec,10_000,RNG)
     # np.save('assets/data/L_20_prova',result)
@@ -45,8 +51,11 @@ if __name__ == '__main__':
     # plt.show()
     # L_vec = np.array((20,30))
     # T_vec = np.array((0.5,1.5))
-    L_vec = np.array([10,20,30,40,50,60,70,80])
-    T_vec = np.linspace(0.1,3.0,50)
-    #start 19:36
-    save_run_all('assets/data/L10-80_T0.1-3.0-50_out1', L_vec, T_vec, 10_000,)
-    pass
+    try:
+        L_vec = np.array([10,20,30,40,50,60,70,80])
+        T_vec = np.linspace(0.1,3.0,50)
+
+        
+
+    finally:
+        ctypes.windll.kernel32.SetThreadExecutionState(ES_CONTINUOUS)

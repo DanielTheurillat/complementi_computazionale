@@ -126,7 +126,8 @@ def metro_savestate(ltc:array_2d_float64, T:float, num_update:int,
     for i in range(1,num_update+1):
         # estrazione di numeri casuali per quale posizione
         # aggiornare e di quanto cambiarla
-        x,y = rng.integers(0,L,size=2)
+        x = rng.integers(0,L)
+        y = rng.integers(0,L)
         t_o = ltc[x,y]
         t_n = t_o + rng.uniform(-d_theta,d_theta)
         # calcolo dei vicini
@@ -149,7 +150,7 @@ def metro_savestate(ltc:array_2d_float64, T:float, num_update:int,
             ltc[x,y] = t_n
             e_vec[i] = delta_E
             mxy_vec[i] = (delta_mx,delta_my)
-        elif (rng.uniform()<np.e**(-delta_E/T)):
+        elif (rng.uniform()<np.exp(-delta_E/T)):
             ltc[x,y] = t_n
             e_vec[i] = delta_E
             mxy_vec[i] = (delta_mx,delta_my)
@@ -193,7 +194,8 @@ def metro_nosave(ltc:array_2d_float64, T:float, steps:int,
     """
     # delta_step = T*3.63942381+0.82696942
     for _ in range(steps):
-        x,y = rng.integers(0,L,size=2)
+        x = rng.integers(0,L)
+        y = rng.integers(0,L)
         t_o = ltc[x,y]
         t_n = t_o + rng.uniform(-d_theta,d_theta)
         # t_n = t_o + rng.normal(0,np.pi/6)
@@ -208,7 +210,7 @@ def metro_nosave(ltc:array_2d_float64, T:float, steps:int,
         delta_E = E_n - E_o
         if delta_E <= 0:
             ltc[x,y] = t_n
-        elif (rng.uniform()<np.e**(-delta_E/T)):
+        elif (rng.uniform()<np.exp(-delta_E/T)):
             ltc[x,y] = t_n
     return
 
@@ -341,7 +343,7 @@ def inner_run_single(ltc:array_2d_float64, L:int, T:int,
     magn_xy = np.zeros((samples,2),np.float64)
 
     d_theta = T*3.63942381+0.82696942
-    metro_nosave(ltc,T,termal,L,d_theta,rng,J)
+    metro_nosave(ltc,T,termal*L2,L,d_theta,rng,J)
 
     d_theta = T*2.89484825+0.61290291
     for i in range(samples):
@@ -420,7 +422,7 @@ def __size_test(rng):
         delta_E = E_n - E_o
         if delta_E <= 0:
             ltc[x,y] = t_n
-        elif (rng.uniform()<np.e**(-delta_E/T)):
+        elif (rng.uniform()<np.exp(-delta_E/T)):
             ltc[x,y] = t_n
     delta_step = T*2.89484825+0.61290291
     for _ in range(tot):
@@ -440,7 +442,7 @@ def __size_test(rng):
         if delta_E <= 0:
             ltc[x,y] = t_n
             acc+=1
-        elif (rng.uniform()<np.e**(-delta_E/T)):
+        elif (rng.uniform()<np.exp(-delta_E/T)):
             ltc[x,y] = t_n
             acc+=1
     print(acc/tot)
