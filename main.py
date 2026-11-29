@@ -8,6 +8,7 @@ from loop_funcs import *
 
 # Flag per non far andare il pc in sleep
 import ctypes
+import sys
 ES_CONTINUOUS = 0x80000000
 ES_SYSTEM_REQUIRED = 0x00000001
 
@@ -43,7 +44,8 @@ def save_run_all(save_path:str ,L:np.ndarray, T:array_1d_float64, samples:int,
     np.save(save_path,array_out)
 
 if __name__ == '__main__':
-    ctypes.windll.kernel32.SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED)
+    if sys.platform == 'win32':
+        ctypes.windll.kernel32.SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED)
     # T_vec = np.linspace(0.1,3.0,50)
     # result = sweep_temp_fized_size(20,T_vec,10_000,RNG)
     # np.save('assets/data/L_20_prova',result)
@@ -54,8 +56,14 @@ if __name__ == '__main__':
     try:
         L_vec = np.array([10,20,30,40,50,60,70,80])
         T_vec = np.linspace(0.1,3.0,50)
+        out1 = sweep_temp_fized_size(70, T_vec, 10_000,RNG)
+        print(datetime.now().time())
+        out2 = sweep_temp_fized_size(80, T_vec, 10_000,RNG)
+        np.save('assets/data/L70_T0.1-3.0-50_out1',out1)
+        np.save('assets/data/L80_T0.1-3.0-50_out1',out2)
 
-        
 
     finally:
-        ctypes.windll.kernel32.SetThreadExecutionState(ES_CONTINUOUS)
+        if sys.platform == 'win32':
+            ctypes.windll.kernel32.SetThreadExecutionState(ES_CONTINUOUS)
+        print(f'Terminato {datetime.now()}')
