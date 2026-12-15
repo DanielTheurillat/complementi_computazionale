@@ -193,13 +193,15 @@ if __name__=="__main__":
     # T=0.5
     T_vec = np.linspace(0.1,3.0,50)
     res = np.load('assets/data/L10-80_T0.1-3.0-50_out1.npy')
-    for i in range(8):
-        # plt.plot(T_vec, res[i,:,0], '-+', label=f'energia L = {10+i*10}')
-        plt.plot(T_vec, res[i,:,2], '-+', label=f'magn L = {10+i*10}')
-        # plt.plot(T_vec, res[i,:,4], '-+', label=f'C_v L = {10+i*10}')
-        # plt.plot(T_vec, res[i,:,5], '-+', label=f'Chi L = {10+i*10}')
+    for i in range(6):
+        plt.plot(T_vec, res[i,:,0], '-+', label=f'L = {10+i*10}')
+        # plt.plot(T_vec, res[i,:,2], '-+', label=f'L = {10+i*10}')
+        # plt.plot(T_vec, res[i,:,4], '-+', label=f'L = {10+i*10}')
+        # plt.plot(T_vec, res[i,:,5], '-+', label=f'L = {10+i*10}')
     plt.grid(which='both')
-    plt.legend(loc='upper right')
+    plt.title('Energia')
+    plt.legend(loc='lower right')
+    # plt.savefig('assets/images/ener_L10-60_T0.1-3-50_1.png',dpi=300)
     plt.show()
 
 
