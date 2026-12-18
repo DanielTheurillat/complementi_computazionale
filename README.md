@@ -58,3 +58,33 @@ numero di step molto elevato per raggiungere l'equilibrio.
 
 Per le simulazioni si è scelto di usare il *cold start* in quanto richiede un numero
 minore di step di termalizzazione, come si può evincere dai graifici.
+
+## Primi risultati
+
+Si riportano qui i grafici ottenuti da una prima simulazione dove si sono
+misurate l'energia e la magnetizzazione 10000 volte per ciascuna coppia di
+temperatura e larghezza del reticolo. Ogni misura è stata realizzata mediando
+i valori su uno step intero e si sono aspettati 3 step tra misure successive
+per cercare di avere dei valori scorrelati.
+I valori nei grafici sono poi stati ottenuti mediando le 10000 misure.
+
+Dal grafico dell'energia si vede chiaramente come il valore dell'energia 
+per sito non dipende dalla grandezza del reticolo.
+
+![Grafico della energia per sito per larghezze del reticolo tra L=10 e L=60](assets/images/ener_L10-60_T0.1-3-50_1.png)
+
+Riguardo la magnetizzazione invece è evidente la dipendenza dalla 
+grandezza del reticolo.
+
+![Grafico della magnetizzazione per sito per larghezze del reticolo tra L=10 e L=60](assets/images/magn_L10-60_T0.1-3-50_1.png)
+
+Nel grafico della suscettività si nota come all'aumentare della grandezza
+del reticolo il punto di massimo corrisponde a temperature più basse.
+Questo è in accordo con la teoria del finite-size scaling.
+
+![Grafico del calore specifico per larghezze del reticolo tra L=10 e L=60](assets/images/calspec_L10-60_T0.1-3-50_1.png)
+
+Analogamente alla suscettività anche qui si vede il picco scendere di temperatura. Inoltre si vede come all'aumentare della grandezza del reticolo
+il valore del massimo aumenti in modulo.
+
+![Grafico della suscettività per larghezze del reticolo tra L=10 e L=60](assets/images/susc_L10-60_T0.1-3-50_1.png)
