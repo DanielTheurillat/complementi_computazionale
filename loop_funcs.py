@@ -174,7 +174,7 @@ def metro_nosave(ltc:array_2d_float64, T:float, steps:int,
     :params T: Temperatura della simulazione del sistema
     :type T: float
 
-    :params steps: Numero di steps di ripetizione dell'algoritmo.
+    :params steps: Numero di update locali.
     :type steps: int
     
     :params L: Larghezza del reticolo.
@@ -375,10 +375,12 @@ def inner_run_single(ltc:array_2d_float64, L:int, T:int,
 @jit()
 def sweep_temp(L:int, T:array_1d_float64, samples:int, rng:Generator,
             J:float = 1., start:Literal['cold','hot'] = 'cold',
-            termal:int = 1_000, len_samp:int = 1, sep:int = 3,
+            bw_termal:int = 100, len_samp:int = 1, sep:int = 3,
+            in_termal:int = 10_000,
             ) -> array_2d_float64:
     num_T = T.size
-    out = np.zeros((num_T,6), dtype=np.float64)
+    out = np.zeros((num_T,7), dtype=np.float64)
+    out[:,0] = T
     if start == 'cold':
         ltc = np.ones((L,L), dtype=np.float64)*rng.random()
     elif start == 'hot':
@@ -386,11 +388,11 @@ def sweep_temp(L:int, T:array_1d_float64, samples:int, rng:Generator,
     else: print('start scelto non supportato')
     #termalizzazione
     d_theta = T[0]*3.63942381+0.82696942
-    metro_nosave(ltc,T[0],10_000,L,d_theta,rng,J)
+    metro_nosave(ltc,T[0],in_termal*L**2,L,d_theta,rng,J)
 
     for i in range(num_T):
-        out[i] = inner_run_single(ltc,L,T[i],samples,rng,J,len_samp,
-                sep, termal)
+        out[i,1:] = inner_run_single(ltc,L,T[i],samples,rng,J,len_samp,
+                sep, bw_termal)
     return out
 
 
