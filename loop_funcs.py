@@ -382,7 +382,7 @@ def sweep_temp(L:int, T:array_1d_float64, samples:int, rng:Generator,
     out = np.zeros((num_T,7), dtype=np.float64)
     out[:,0] = T
     if start == 'cold':
-        ltc = np.ones((L,L), dtype=np.float64)*rng.random()
+        ltc = np.ones((L,L), dtype=np.float64)*rng.uniform(0,2*np.pi)
     elif start == 'hot':
         ltc = rng.uniform(low=0,high=2*np.pi,size=(L,L))
     else: print('start scelto non supportato')

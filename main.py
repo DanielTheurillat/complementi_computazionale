@@ -1,7 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from numba import jit, prange, objmode, set_num_threads
-from numpy.random import Generator
 from datetime import datetime
 
 from loop_funcs import *
@@ -22,7 +21,7 @@ RNG = np.random.default_rng()
 
 @jit(parallel=True)
 def _run_all(L:array_1d_int64, T:list[array_1d_float64], 
-             samples:int, bw_termal:int = 100, 
+             samples:int, rng_seed:int, bw_termal:int = 100, 
              in_termal:int = 10_000, J:float=1., 
              len_samp:int = 1, sep:int = 3,
              ) -> array_3d_float64:
@@ -36,7 +35,7 @@ def _run_all(L:array_1d_int64, T:list[array_1d_float64],
     out = np.zeros((num_L, t_offsets[T_len], 8), dtype=np.float64)
 
     for i in prange(T_len):
-        rng = np.random.default_rng()
+        rng = np.random.default_rng(rng_seed+i)
         start = t_offsets[i]
         end = t_offsets[i + 1]
 
@@ -53,9 +52,11 @@ def _run_all(L:array_1d_int64, T:list[array_1d_float64],
 
 
 def save_run_all(save_path:str, L:array_1d_int64, T:array_1d_float64, 
-                 samples:int, **kw_sim) -> None:
+                 samples:int, seed:int|None = None, **kw_sim) -> None:
+    if seed is None:
+        seed = int(RNG.integers(np.iinfo(np.int64).max-100000))
     T_list = np.array_split(T,NUM_CORES)
-    array_out = _run_all(L,T_list,samples,**kw_sim)
+    array_out = _run_all(L,T_list,samples,seed,**kw_sim)
     np.save(save_path,array_out)
 
 if __name__ == '__main__':
